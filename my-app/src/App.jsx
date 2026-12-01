@@ -97,7 +97,7 @@ function App() {
   )
 
   return (
-    <main className="min-h-screen bg-blue-100 px-4 py-8 sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-red-100 px-4 py-8 sm:px-6 lg:px-10">
       <form className="mx-auto max-w-6xl" onSubmit={saveInvoice}>
         <header className="mb-6 flex items-center justify-between">
           <div>
@@ -106,7 +106,7 @@ function App() {
             </p>
             
           </div>
-          <span className="rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-700">
+          <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-brand-700">
             Draft invoice
           </span>
         </header>
@@ -140,15 +140,15 @@ function App() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] border-collapse text-left">
+            <table className="w-full min-w-[1080px] border-collapse text-left">
             <thead>
-              <tr className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <tr className="bg-slate-100 text-xs font-bold uppercase tracking-wider text-slate-1500">
                 <th className="px-5 py-4">Item Name</th>
                 <th className="px-5 py-4">Item Code</th>
-                <th className="px-5 py-4 text-right">Unit Price</th>
-                <th className="px-5 py-4 text-right">Quantity</th>
-                <th className="px-5 py-4 text-right">Price</th>
-                <th className="px-5 py-4 text-center">Actions</th>
+                <th className="px-5 py-4">Unit Price</th>
+                <th className="px-5 py-4">Quantity</th>
+                <th className="px-5 py-4">Price</th>
+                <th className="px-5 py-4">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -232,7 +232,7 @@ function App() {
                           markUnsaved()
                         }}
                         disabled={isSaving}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold text-white transition hover:bg-emerald-700"
+                        className="flex h-8 w-8 items-center justify-center box-full bg-emerald-600 text-lg font-bold text-white transition hover:bg-emerald-700"
                         aria-label="Add row"
                         title="Add row"
                       >
@@ -245,7 +245,7 @@ function App() {
                           markUnsaved()
                         }}
                         disabled={rows.length === 1 || isSaving}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100 text-lg font-bold text-red-700 transition hover:bg-red-200"
+                        className="flex h-8 w-8 items-center justify-center box-full bg-red-100 text-lg font-bold text-red-700 transition hover:bg-red-200"
                         aria-label="Remove row"
                         title="Remove row"
                       >
