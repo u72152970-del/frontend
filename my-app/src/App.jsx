@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const invoiceNumber = 'ARI-2026-001'
 const maxAmountCents = 999999999999
@@ -9,6 +9,7 @@ const createEmptyRow = (id) => ({
   itemCode: '',
   unitPrice: '',
   quantity: '',
+  gstRate: '',
 })
 
 const calculateRowTotalCents = (row) =>
@@ -16,11 +17,39 @@ const calculateRowTotalCents = (row) =>
     (Number(row.unitPrice) || 0) * (Number(row.quantity) || 0) * 100,
   )
 
+const calculateRowGstCents = (row) => {
+  const gstRateHundredths = Math.round((Number(row.gstRate) || 0) * 100)
+  return Math.round(
+    (calculateRowTotalCents(row) * gstRateHundredths) / 10000,
+  )
+}
+
 function App() {
   const [rows, setRows] = useState([createEmptyRow(1)])
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saveStatus, setSaveStatus] = useState('Ready to save')
+  const [currentDateTime, setCurrentDateTime] = useState(() => new Date())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCurrentDateTime(new Date())
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const formattedDate = currentDateTime.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+
+  const formattedTime = currentDateTime.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
 
   const addRow = () =>
     setRows((currentRows) => [
@@ -49,12 +78,20 @@ function App() {
 
     const lineTotals = rows.map(calculateRowTotalCents)
     const totalCents = lineTotals.reduce((sum, total) => sum + total, 0)
+    const gstCents = rows.reduce(
+      (sum, row) => sum + calculateRowGstCents(row),
+      0,
+    )
+    const grandTotalCents = totalCents + gstCents
     if (
       lineTotals.some((total) => !Number.isSafeInteger(total) || total > maxAmountCents) ||
       !Number.isSafeInteger(totalCents) ||
-      totalCents > maxAmountCents
+      totalCents > maxAmountCents ||
+      rows.some((row) => Number(row.gstRate) < 0 || Number(row.gstRate) > 100) ||
+      !Number.isSafeInteger(grandTotalCents) ||
+      grandTotalCents > maxAmountCents
     ) {
-      setSaveError('Invoice total is out of range.')
+      setSaveError('Invoice or GST total is out of range.')
       return
     }
 
@@ -66,7 +103,9 @@ function App() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          totalAmount: totalCents / 100,
+          subtotalAmount: totalCents / 100,
+          gstAmount: gstCents / 100,
+          totalAmount: grandTotalCents / 100,
           items: rows.map((row, index) => ({
             lineNumber: index + 1,
             itemName: row.itemName.trim(),
@@ -74,6 +113,8 @@ function App() {
             unitPrice: Number(row.unitPrice),
             quantity: Number(row.quantity),
             lineTotal: calculateRowTotalCents(row) / 100,
+            gstRate: Number(row.gstRate),
+            gstAmount: calculateRowGstCents(row) / 100,
           })),
         }),
       })
@@ -95,6 +136,11 @@ function App() {
     (sum, row) => sum + calculateRowTotalCents(row),
     0,
   )
+  const gstCents = rows.reduce(
+    (sum, row) => sum + calculateRowGstCents(row),
+    0,
+  )
+  const grandTotalCents = totalCents + gstCents
 
   return (
     <main className="min-h-screen bg-red-100 px-4 py-8 sm:px-6 lg:px-10">
@@ -104,7 +150,9 @@ function App() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">
               ARInfotek Billing
             </p>
-            
+            <p className="mt-1 text-sm font-semibold text-slate-700">
+              {formattedDate} | {formattedTime}
+            </p>
           </div>
           <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-brand-700">
             Draft invoice
@@ -125,7 +173,7 @@ function App() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSaving ? 'Saving...' : 'Save invoice'}
                 </button>
@@ -140,15 +188,18 @@ function App() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1080px] border-collapse text-left">
+            <table className="w-full min-w-[1180px] border-collapse text-left">
             <thead>
               <tr className="bg-slate-100 text-xs font-bold uppercase tracking-wider text-slate-1500">
                 <th className="px-5 py-4">Item Name</th>
                 <th className="px-5 py-4">Item Code</th>
                 <th className="px-5 py-4">Unit Price</th>
                 <th className="px-5 py-4">Quantity</th>
+                <th className="px-5 py-4">GST Rate (%)</th>
                 <th className="px-5 py-4">Price</th>
+                <th className="px-5 py-4">GST Amount</th>
                 <th className="px-5 py-4">Actions</th>
+              
               </tr>
             </thead>
             <tbody>
@@ -168,7 +219,7 @@ function App() {
                       disabled={isSaving}
                       required
                       aria-label="Item name"
-                      className="w-full rounded-md border border-slate-300 px-3 py-2 font-semibold text-slate-900 outline-none focus:border-emerald-600"
+                      className="w-full rounded-md border border-slate-1000 px-3 py-2 font-semibold text-slate-900 outline-none focus:border-emerald-600"
                     />
                   </td>
                   <td className="px-5 py-5">
@@ -182,7 +233,7 @@ function App() {
                       disabled={isSaving}
                       required
                       aria-label="Item code"
-                      className="w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-emerald-600"
+                      className="w-full rounded-md border border-slate-1000 px-3 py-2 outline-none focus:border-emerald-600"
                     />
                   </td>
                   <td className="px-5 py-5 text-right">
@@ -199,7 +250,7 @@ function App() {
                       disabled={isSaving}
                       required
                       aria-label="Unit price"
-                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-right outline-none focus:border-emerald-600"
+                      className="w-full rounded-md border border-slate-1000 px-3 py-2 text-right outline-none focus:border-emerald-600"
                     />
                   </td>
                   <td className="px-5 py-5 text-right">
@@ -216,11 +267,31 @@ function App() {
                       disabled={isSaving}
                       required
                       aria-label="Quantity"
-                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-right outline-none focus:border-emerald-600"
+                      className="w-full rounded-md border border-slate-1000 px-3 py-2 text-right outline-none focus:border-emerald-600"
+                    />
+                  </td>
+                  <td className="px-5 py-5 text-right">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      value={row.gstRate}
+                      onChange={(event) => {
+                        updateRow(row.id, 'gstRate', event.target.value)
+                        markUnsaved()
+                      }}
+                      disabled={isSaving}
+                      required
+                      aria-label="GST rate"
+                      className="w-full rounded-md border border-slate-1000 px-3 py-2 text-right outline-none focus:border-emerald-600"
                     />
                   </td>
                   <td className="px-5 py-5 text-right font-semibold text-slate-950">
                     ₹{(calculateRowTotalCents(row) / 100).toFixed(2)}
+                  </td>
+                  <td className="px-5 py-5 text-right font-semibold text-slate-950">
+                    ₹{(calculateRowGstCents(row) / 100).toFixed(2)}
                   </td>
                   <td className="px-5 py-5">
                     <div className="flex justify-center gap-2">
@@ -232,7 +303,7 @@ function App() {
                           markUnsaved()
                         }}
                         disabled={isSaving}
-                        className="flex h-8 w-8 items-center justify-center box-full bg-emerald-600 text-lg font-bold text-white transition hover:bg-emerald-700"
+                        className="flex h-8 w-8 items-center justify-center box-full bg-blue-100 text-lg font-bold text-emerald-1000 transition hover:bg-emerald-1000"
                         aria-label="Add row"
                         title="Add row"
                       >
@@ -258,11 +329,27 @@ function App() {
             </tbody>
             <tfoot>
               <tr className="border-t border-slate-200 bg-brand-50 text-slate-950">
-                <td colSpan="5" className="px-5 py-5 text-right text-sm font-bold uppercase tracking-wider">
-                  Total
+                <td colSpan="7" className="px-5 py-5 text-right text-sm font-bold uppercase tracking-wider">
+                  Subtotal
                 </td>
                 <td className="px-5 py-5 text-right text-xl font-bold">
                   ₹{(totalCents / 100).toFixed(2)}
+                </td>
+              </tr>
+              <tr className="border-t border-slate-100 bg-white text-slate-950">
+                <td colSpan="7" className="px-5 py-3 text-right text-sm font-bold uppercase tracking-wider">
+                  GST
+                </td>
+                <td className="px-5 py-3 text-right text-lg font-bold">
+                  ₹{(gstCents / 100).toFixed(2)}
+                </td>
+              </tr>
+              <tr className="border-t border-slate-200 bg-brand-50 text-slate-950">
+                <td colSpan="7" className="px-5 py-5 text-right text-sm font-bold uppercase tracking-wider">
+                  Grand Total
+                </td>
+                <td className="px-5 py-5 text-right text-xl font-bold">
+                  ₹{(grandTotalCents / 100).toFixed(2)}
                 </td>
               </tr>
             </tfoot>
