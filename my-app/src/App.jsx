@@ -143,217 +143,225 @@ function App() {
   const grandTotalCents = totalCents + gstCents
 
   return (
-    <main className="min-h-screen bg-red-100 px-4 py-8 sm:px-6 lg:px-10">
-      <form className="mx-auto max-w-6xl" onSubmit={saveInvoice}>
-        <header className="mb-6 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">
-              ARInfotek Billing
-            </p>
-            <p className="mt-1 text-sm font-semibold text-slate-700">
-              {formattedDate} | {formattedTime}
-            </p>
+    <main className="min-h-screen bg-[#f3f6f8] px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
+      <form className="mx-auto max-w-[1380px]" onSubmit={saveInvoice}>
+        <header className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0d5d50] text-lg font-bold text-white shadow-sm">
+              AR
+            </div>
+            <div>
+              <p className="text-lg font-bold tracking-tight text-slate-950">ARInfotek</p>
+              <p className="text-xs font-medium text-slate-500">Billing workspace</p>
+            </div>
           </div>
-          <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-brand-700">
-            Draft invoice
-          </span>
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <div className="text-right">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Today</p>
+              <p className="mt-0.5 text-sm font-semibold text-slate-700">{formattedDate}</p>
+            </div>
+            <span className="hidden h-9 w-px bg-slate-200 sm:block" />
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">
+              Draft
+            </span>
+          </div>
         </header>
 
-        <section className="overflow-hidden rounded-4xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-          <div className="border-b border-slate-200 px-5 py-5 sm:px-7">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xl font-bold text-slate-900">Invoice</p>
-                <p className="mt-1 text-lg font-bold text-slate-900">#{invoiceNumber}</p>
+        {saveError && (
+          <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
+            {saveError}
+          </p>
+        )}
+
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.06)]">
+          <div className="flex flex-col gap-5 border-b border-slate-200 px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0d5d50]">Sales invoice</p>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-950">#{invoiceNumber}</h1>
+                <span className="text-sm font-medium text-slate-400">{formattedTime}</span>
               </div>
-              <div className="flex items-center gap-4">
-                <p className="text-sm text-slate-600" aria-live="polite">
-                  {saveStatus}
-                </p>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isSaving ? 'Saving...' : 'Save invoice'}
-                </button>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="mr-1 hidden text-right sm:block">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Status</p>
+                <p className="mt-1 text-sm font-semibold text-slate-600" aria-live="polite">{saveStatus}</p>
               </div>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="rounded-xl bg-[#0d5d50] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#09483d] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? 'Saving...' : 'Save invoice'}
+              </button>
             </div>
           </div>
 
-          {saveError && (
-            <p className="border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700" role="alert">
-              {saveError}
-            </p>
-          )}
-
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1180px] border-collapse text-left">
-            <thead>
-              <tr className="bg-slate-100 text-xs font-bold uppercase tracking-wider text-slate-1500">
-                <th className="px-5 py-4">Item Name</th>
-                <th className="px-5 py-4">Item Code</th>
-                <th className="px-5 py-4">Unit Price</th>
-                <th className="px-5 py-4">Quantity</th>
-                <th className="px-5 py-4">GST Rate (%)</th>
-                <th className="px-5 py-4">Price</th>
-                <th className="px-5 py-4">GST Amount</th>
-                <th className="px-5 py-4">Actions</th>
-              
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-t border-slate-100 text-sm text-slate-700"
-                >
-                  <td className="px-5 py-5">
-                    <input
-                      type="text"
-                      value={row.itemName}
-                      onChange={(event) => {
-                        updateRow(row.id, 'itemName', event.target.value)
-                        markUnsaved()
-                      }}
-                      disabled={isSaving}
-                      required
-                      aria-label="Item name"
-                      className="w-full rounded-md border border-slate-1000 px-3 py-2 font-semibold text-slate-900 outline-none focus:border-emerald-600"
-                    />
-                  </td>
-                  <td className="px-5 py-5">
-                    <input
-                      type="text"
-                      value={row.itemCode}
-                      onChange={(event) => {
-                        updateRow(row.id, 'itemCode', event.target.value)
-                        markUnsaved()
-                      }}
-                      disabled={isSaving}
-                      required
-                      aria-label="Item code"
-                      className="w-full rounded-md border border-slate-1000 px-3 py-2 outline-none focus:border-emerald-600"
-                    />
-                  </td>
-                  <td className="px-5 py-5 text-right">
-                    <input
-                      type="number"
-                      min="0"
-                      max="9999999999.99"
-                      step="0.01"
-                      value={row.unitPrice}
-                      onChange={(event) => {
-                        updateRow(row.id, 'unitPrice', event.target.value)
-                        markUnsaved()
-                      }}
-                      disabled={isSaving}
-                      required
-                      aria-label="Unit price"
-                      className="w-full rounded-md border border-slate-1000 px-3 py-2 text-right outline-none focus:border-emerald-600"
-                    />
-                  </td>
-                  <td className="px-5 py-5 text-right">
-                    <input
-                      type="number"
-                      min="0"
-                      max="2147483647"
-                      step="1"
-                      value={row.quantity}
-                      onChange={(event) => {
-                        updateRow(row.id, 'quantity', event.target.value)
-                        markUnsaved()
-                      }}
-                      disabled={isSaving}
-                      required
-                      aria-label="Quantity"
-                      className="w-full rounded-md border border-slate-1000 px-3 py-2 text-right outline-none focus:border-emerald-600"
-                    />
-                  </td>
-                  <td className="px-5 py-5 text-right">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.01"
-                      value={row.gstRate}
-                      onChange={(event) => {
-                        updateRow(row.id, 'gstRate', event.target.value)
-                        markUnsaved()
-                      }}
-                      disabled={isSaving}
-                      required
-                      aria-label="GST rate"
-                      className="w-full rounded-md border border-slate-1000 px-3 py-2 text-right outline-none focus:border-emerald-600"
-                    />
-                  </td>
-                  <td className="px-5 py-5 text-right font-semibold text-slate-950">
-                    ₹{(calculateRowTotalCents(row) / 100).toFixed(2)}
-                  </td>
-                  <td className="px-5 py-5 text-right font-semibold text-slate-950">
-                    ₹{(calculateRowGstCents(row) / 100).toFixed(2)}
-                  </td>
-                  <td className="px-5 py-5">
-                    <div className="flex justify-center gap-2">
-                      <button
-                        id="add-row-button"
-                        type="button"
-                        onClick={() => {
-                          addRow()
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#fafbfc] text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                  <th className="w-[21%] px-5 py-4">Item Name</th>
+                  <th className="w-[12%] px-4 py-4">Item Code</th>
+                  <th className="w-[11%] px-4 py-4 text-right">Unit Price</th>
+                  <th className="w-[9%] px-4 py-4 text-right">Quantity</th>
+                  <th className="w-[10%] px-4 py-4 text-right">GST Rate</th>
+                  <th className="w-[12%] px-4 py-4 text-right">Amount</th>
+                  <th className="w-[12%] px-4 py-4 text-right">GST Amount</th>
+                  <th className="w-[13%] px-5 py-4 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr key={row.id} className="border-b border-slate-100 text-sm text-slate-700">
+                    <td className="px-5 py-4">
+                      <input
+                        type="text"
+                        value={row.itemName}
+                        onChange={(event) => {
+                          updateRow(row.id, 'itemName', event.target.value)
                           markUnsaved()
                         }}
                         disabled={isSaving}
-                        className="flex h-8 w-8 items-center justify-center box-full bg-blue-100 text-lg font-bold text-emerald-1000 transition hover:bg-emerald-1000"
-                        aria-label="Add row"
-                        title="Add row"
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          removeRow(row.id)
+                        required
+                        placeholder="Enter item name"
+                        aria-label={`Item ${index + 1} name`}
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 font-semibold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10"
+                      />
+                    </td>
+                    <td className="px-4 py-4">
+                      <input
+                        type="text"
+                        value={row.itemCode}
+                        onChange={(event) => {
+                          updateRow(row.id, 'itemCode', event.target.value)
                           markUnsaved()
                         }}
-                        disabled={rows.length === 1 || isSaving}
-                        className="flex h-8 w-8 items-center justify-center box-full bg-red-100 text-lg font-bold text-red-700 transition hover:bg-red-200"
-                        aria-label="Remove row"
-                        title="Remove row"
-                      >
-                        -
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-slate-200 bg-brand-50 text-slate-950">
-                <td colSpan="7" className="px-5 py-5 text-right text-sm font-bold uppercase tracking-wider">
-                  Subtotal
-                </td>
-                <td className="px-5 py-5 text-right text-xl font-bold">
-                  ₹{(totalCents / 100).toFixed(2)}
-                </td>
-              </tr>
-              <tr className="border-t border-slate-100 bg-white text-slate-950">
-                <td colSpan="7" className="px-5 py-3 text-right text-sm font-bold uppercase tracking-wider">
-                  GST
-                </td>
-                <td className="px-5 py-3 text-right text-lg font-bold">
-                  ₹{(gstCents / 100).toFixed(2)}
-                </td>
-              </tr>
-              <tr className="border-t border-slate-200 bg-brand-50 text-slate-950">
-                <td colSpan="7" className="px-5 py-5 text-right text-sm font-bold uppercase tracking-wider">
-                  Grand Total
-                </td>
-                <td className="px-5 py-5 text-right text-xl font-bold">
-                  ₹{(grandTotalCents / 100).toFixed(2)}
-                </td>
-              </tr>
-            </tfoot>
+                        disabled={isSaving}
+                        required
+                        placeholder="Code"
+                        aria-label={`Item ${index + 1} code`}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 outline-none transition placeholder:text-slate-400 focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10"
+                      />
+                    </td>
+                    <td className="px-4 py-4">
+                      <input
+                        type="number"
+                        min="0"
+                        max="9999999999.99"
+                        step="0.01"
+                        value={row.unitPrice}
+                        onChange={(event) => {
+                          updateRow(row.id, 'unitPrice', event.target.value)
+                          markUnsaved()
+                        }}
+                        disabled={isSaving}
+                        required
+                        placeholder="0.00"
+                        aria-label={`Item ${index + 1} unit price`}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-right outline-none transition placeholder:text-slate-400 focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10"
+                      />
+                    </td>
+                    <td className="px-4 py-4">
+                      <input
+                        type="number"
+                        min="0"
+                        max="2147483647"
+                        step="1"
+                        value={row.quantity}
+                        onChange={(event) => {
+                          updateRow(row.id, 'quantity', event.target.value)
+                          markUnsaved()
+                        }}
+                        disabled={isSaving}
+                        required
+                        placeholder="0"
+                        aria-label={`Item ${index + 1} quantity`}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-right outline-none transition placeholder:text-slate-400 focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10"
+                      />
+                    </td>
+                    <td className="px-4 py-4">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value={row.gstRate}
+                        onChange={(event) => {
+                          updateRow(row.id, 'gstRate', event.target.value)
+                          markUnsaved()
+                        }}
+                        disabled={isSaving}
+                        required
+                        placeholder="0"
+                        aria-label={`Item ${index + 1} GST rate`}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-right outline-none transition placeholder:text-slate-400 focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10"
+                      />
+                    </td>
+                    <td className="px-4 py-4 text-right font-bold tabular-nums text-slate-950">
+                      ₹{(calculateRowTotalCents(row) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-4 py-4 text-right font-semibold tabular-nums text-slate-700">
+                      ₹{(calculateRowGstCents(row) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex justify-center gap-2">
+                        <button
+                          id={index === 0 ? 'add-row-button' : undefined}
+                          type="button"
+                          onClick={() => {
+                            addRow()
+                            markUnsaved()
+                          }}
+                          disabled={isSaving}
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#0d5d50]/20 bg-[#edf7f4] text-xl font-medium text-[#0d5d50] transition hover:border-[#0d5d50]/40 hover:bg-[#dcefe9]"
+                          aria-label="Add row"
+                          title="Add row"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            removeRow(row.id)
+                            markUnsaved()
+                          }}
+                          disabled={rows.length === 1 || isSaving}
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-red-50 text-xl font-medium text-red-600 transition hover:border-red-200 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          aria-label="Remove row"
+                          title="Remove row"
+                        >
+                          −
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
+          </div>
+
+          <div className="flex flex-col border-t border-slate-200 bg-[#fafbfc] lg:flex-row lg:justify-between">
+            <div className="flex items-center gap-2 px-5 py-4 text-xs font-medium text-slate-500 lg:px-7">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              {rows.length} {rows.length === 1 ? 'item' : 'items'} added
+            </div>
+            <div className="w-full border-t border-slate-200 bg-white p-5 sm:p-7 lg:w-[420px] lg:border-l lg:border-t-0">
+              <dl className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <dt className="font-medium text-slate-500">Subtotal</dt>
+                  <dd className="font-bold tabular-nums text-slate-900">₹{(totalCents / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <dt className="font-medium text-slate-500">GST</dt>
+                  <dd className="font-bold tabular-nums text-slate-900">₹{(gstCents / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+                  <dt className="text-sm font-bold uppercase tracking-[0.12em] text-slate-700">Grand Total</dt>
+                  <dd className="text-2xl font-bold tabular-nums text-[#0d5d50]">₹{(grandTotalCents / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </section>
       </form>
