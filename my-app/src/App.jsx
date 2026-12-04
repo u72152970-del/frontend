@@ -78,11 +78,15 @@ function App() {
     setSaveError('')
 
     const invalidDiscount = rows.some((row) => {
+      const amount = Number(row.discountAmount)
       const discount = discountCents(row)
-      return !Number.isSafeInteger(discount) || discount < 0 || discount > rowTotalCents(row)
+      return !Number.isSafeInteger(discount) ||
+        discount < 0 ||
+        discount > rowTotalCents(row) ||
+        !Number.isFinite(amount)
     })
     if (invalidDiscount) {
-      setSaveError('Discount must be between ₹0.00 and the item subtotal.')
+      setSaveError('Discount must be a valid amount no greater than the line total.')
       return
     }
 

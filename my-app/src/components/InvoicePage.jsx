@@ -1,6 +1,6 @@
 import { gstCents, invoiceNumber, money, taxableCents } from '../utils/invoice.js'
 
-function RowInput({ label, value, onChange, disabled, ...props }) {
+function RowInput({ label, value, onChange, disabled, className = '', ...props }) {
   return (
     <input
       {...props}
@@ -9,7 +9,7 @@ function RowInput({ label, value, onChange, disabled, ...props }) {
       disabled={disabled}
       required
       aria-label={label}
-      className="w-full rounded-lg border border-slate-200 px-3 py-2.5 font-bold text-black outline-none transition placeholder:font-bold placeholder:text-black focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10"
+      className={`w-full rounded-lg border border-slate-200 px-3 py-2.5 font-bold text-black outline-none transition placeholder:font-bold placeholder:text-black focus:border-[#0d5d50] focus:ring-2 focus:ring-[#0d5d50]/10 ${className}`}
     />
   )
 }
@@ -80,7 +80,7 @@ function InvoicePage({
             <thead>
               <tr className="border-b border-slate-200 bg-[#fafbfc] text-[11px] font-extrabold uppercase tracking-[0.12em] text-black">
                 {['Item Name', 'Item Code', 'Unit Price', 'Quantity', 'Discount (₹)', 'GST Rate', 'Amount', 'GST Amount', 'Actions'].map((heading) => (
-                  <th key={heading} className={`px-4 py-4 ${heading === 'Actions' ? 'text-center' : heading === 'Item Name' ? 'px-5' : ''} ${['Unit Price', 'Quantity', 'Discount (₹)', 'GST Rate', 'Amount', 'GST Amount'].includes(heading) ? 'text-right' : ''}`}>
+                  <th key={heading} className={`px-4 py-4 ${heading === 'Actions' || heading === 'Item Name' || heading === 'Item Code' || heading === 'Unit Price' || heading === 'Quantity' || heading === 'Discount (₹)' || heading === 'GST Rate' || heading === 'Amount' || heading === 'GST Amount' ? 'text-center' : ''} ${heading === 'Item Name' ? 'px-5' : ''}`}>
                     {heading}
                   </th>
                 ))}
@@ -91,28 +91,28 @@ function InvoicePage({
                 const update = (field) => (event) => onRowChange(row.id, field, event.target.value)
                 return (
                   <tr key={row.id} className="border-b border-slate-100 text-sm text-slate-700">
-                    <td className="px-5 py-4">
-                      <RowInput type="text" label={`Item ${index + 1} name`} value={row.itemName} onChange={update('itemName')} disabled={isSaving} placeholder="Enter item name" />
+                    <td className="px-5 py-4 text-center">
+                      <RowInput type="text" label={`Item ${index + 1} name`} value={row.itemName} onChange={update('itemName')} disabled={isSaving} placeholder="Enter item name" className="text-center" />
                     </td>
-                    <td className="px-4 py-4">
-                      <RowInput type="text" label={`Item ${index + 1} code`} value={row.itemCode} onChange={update('itemCode')} disabled={isSaving} placeholder="Code" />
+                    <td className="px-4 py-4 text-center">
+                      <RowInput type="text" label={`Item ${index + 1} code`} value={row.itemCode} onChange={update('itemCode')} disabled={isSaving} placeholder="Code" className="text-center" />
                     </td>
-                    <td className="px-4 py-4">
-                      <RowInput type="number" label={`Item ${index + 1} unit price`} value={row.unitPrice} onChange={update('unitPrice')} disabled={isSaving} min="0" max="9999999999.99" step="0.01" placeholder="0.00" />
+                    <td className="px-4 py-4 text-center">
+                      <RowInput type="number" label={`Item ${index + 1} unit price`} value={row.unitPrice} onChange={update('unitPrice')} disabled={isSaving} min="0" max="9999999999.99" step="0.01" placeholder="0.00" className="text-center" />
                     </td>
-                    <td className="px-4 py-4">
-                      <RowInput type="number" label={`Item ${index + 1} quantity`} value={row.quantity} onChange={update('quantity')} disabled={isSaving} min="0" max="2147483647" step="1" placeholder="0" />
+                    <td className="px-4 py-4 text-center">
+                      <RowInput type="number" label={`Item ${index + 1} quantity`} value={row.quantity} onChange={update('quantity')} disabled={isSaving} min="0" max="2147483647" step="1" placeholder="0" className="text-center" />
                     </td>
-                    <td className="px-4 py-4">
-                      <RowInput type="number" label={`Item ${index + 1} discount amount`} value={row.discountAmount} onChange={update('discountAmount')} disabled={isSaving} min="0" max="9999999999.99" step="0.01" placeholder="0.00" />
+                    <td className="px-4 py-4 text-center">
+                      <RowInput type="number" label={`Item ${index + 1} discount amount`} value={row.discountAmount} onChange={update('discountAmount')} disabled={isSaving} min="0" max="9999999999.99" step="0.01" placeholder="0.00" className="text-center" />
                     </td>
-                    <td className="px-4 py-4">
-                      <RowInput type="number" label={`Item ${index + 1} GST rate`} value={row.gstRate} onChange={update('gstRate')} disabled={isSaving} min="0" max="100" step="0.01" placeholder="0" />
+                    <td className="px-4 py-4 text-center">
+                      <RowInput type="number" label={`Item ${index + 1} GST rate`} value={row.gstRate} onChange={update('gstRate')} disabled={isSaving} min="0" max="100" step="0.01" placeholder="0" className="text-center" />
                     </td>
-                    <td className="px-4 py-4 text-right font-bold tabular-nums text-slate-950">
+                    <td className="px-4 py-4 text-center font-bold tabular-nums text-slate-950">
                       ₹{money(taxableCents(row))}
                     </td>
-                    <td className="px-4 py-4 text-right font-bold tabular-nums text-black">
+                    <td className="px-4 py-4 text-center font-bold tabular-nums text-black">
                       ₹{money(gstCents(row))}
                     </td>
                     <td className="px-5 py-4">
